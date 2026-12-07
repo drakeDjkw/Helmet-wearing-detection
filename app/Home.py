@@ -49,8 +49,8 @@ Choose a page in the sidebar:
 
 The model is YOLOv8s, trained on a 3,000-image sample of the Roboflow dataset
 `WearHelmetDetection.v1i.yolov8` (hard-hat photographs and web images) and evaluated on a
-300-image test sample of still photographs, not site CCTV footage. On that sample it misses
-about one in four heads without a helmet (57 of 221, or 25.8%), against a target of under 10%.
+800-image test sample of still photographs, not site CCTV footage. On that sample it misses
+about one in three heads without a helmet (151 of 486, or 31.1%), against a target of under 10%.
 It can also mistake a hood or cap for a helmet and report such a worker as compliant.
 Treat every result as a prompt for human review, not as a final decision.
     """
