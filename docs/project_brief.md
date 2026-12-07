@@ -26,15 +26,15 @@ Roboflow export `WearHelmetDetection.v1i.yolov8` (YOLO format), built from publi
 
 ## Current results
 
-YOLOv8s, fine-tuned from `yolov8s.pt` for 25 epochs at 640 px on a 3,000-image training sample (Apple M4, MPS), scored once on a 300-image test sample (914 objects):
+YOLOv8s, fine-tuned from `yolov8s.pt` for 25 epochs at 640 px on a 3,000-image training sample (Apple M4, MPS), with the checkpoint chosen on a 1,000-image validation sample and scored once on an 800-image test sample (2,227 objects):
 
 | Class | Precision | Recall | mAP50 | mAP50-95 |
 |---|---|---|---|---|
-| **All** | 0.795 | 0.800 | 0.817 | 0.604 |
-| Head_without_helmet | 0.754 | 0.735 | 0.748 | 0.495 |
-| Helmet_only | 0.758 | 0.780 | 0.795 | 0.597 |
-| Helmet_with_head | 0.873 | 0.885 | 0.909 | 0.721 |
+| **All** | 0.801 | 0.759 | 0.792 | 0.628 |
+| Head_without_helmet | 0.730 | 0.669 | 0.688 | 0.487 |
+| Helmet_only | 0.787 | 0.746 | 0.788 | 0.689 |
+| Helmet_with_head | 0.887 | 0.862 | 0.900 | 0.707 |
 
-The model misses 57 of 221 heads without a helmet (false-negative rate 25.8%), against a proposed target of under 10%. It does not meet the acceptance check yet. Model size: 21.5 MB.
+The model misses 151 of 486 heads without a helmet (false-negative rate 31.1% at confidence 0.25; about 40% are not alerted at the app's 0.50 alert cutoff), against a proposed target of under 10%. It does not meet the acceptance check yet. Model size: 21.5 MB.
 
-Source: `notebook/Helmet_wear_detection.ipynb`.
+Sources: `reports/runs/detect/YOLOv8s/` and `reports/runs/detect/val/`; see the README for details.
