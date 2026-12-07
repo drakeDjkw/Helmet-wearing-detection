@@ -1,63 +1,59 @@
+"""Entry point: top navigation bar and shared styling for every page.
+
+Run from the repository root:
+    streamlit run app/Home.py
+
+The page files themselves are unchanged. Because st.navigation() lists them
+here, Streamlit no longer builds the sidebar menu from the pages/ folder.
+"""
+
+from pathlib import Path
+
 import streamlit as st
 
-st.set_page_config(page_title="Helmet Wearing Detection", page_icon="⛑️")
+APP_DIR = Path(__file__).resolve().parent
 
-st.title("Helmet Wearing Detection")
+st.set_page_config(page_title="Helmet Wearing Detection", page_icon="⛑️", layout="wide")
 
+# Shared look: works in light and dark theme because colours are semi-transparent.
 st.markdown(
     """
-This app flags construction workers who are not wearing a safety helmet.
-A YOLOv8s model finds each head in an image and gives it one of three classes:
+    <style>
+    .block-container { padding-top: 2.2rem; max-width: 1150px; }
+    h1, h2, h3, h4 { letter-spacing: -0.01em; }
 
-| Class | Meaning | Used for alerts |
-|---|---|---|
-| `Head_without_helmet` | A head with no helmet | **Yes**: raises an alert |
-| `Helmet_with_head` | A head wearing a helmet | Counted as compliant |
-| `Helmet_only` | A helmet not on a head | No: shown only |
+    .hw-hero {
+        padding: 1.6rem 1.8rem; border-radius: 16px; margin-bottom: 1.2rem;
+        background: linear-gradient(135deg, rgba(245,166,35,0.18), rgba(245,166,35,0.04));
+        border: 1px solid rgba(245,166,35,0.35);
+    }
+    .hw-hero h1 { margin: 0 0 0.35rem 0; font-size: 2.1rem; }
+    .hw-hero p  { margin: 0; font-size: 1.05rem; opacity: 0.85; max-width: 46rem; }
 
-#### How results are reported
+    .hw-status {
+        border-radius: 12px; padding: 0.9rem 1rem; height: 100%;
+        border-left: 5px solid var(--hw-c); background: color-mix(in srgb, var(--hw-c) 12%, transparent);
+    }
+    .hw-status b   { display: block; font-size: 1rem; margin-bottom: 0.3rem; }
+    .hw-status span{ font-size: 0.9rem; opacity: 0.85; line-height: 1.4; }
 
-- **Violation**: at least one head without a helmet above the alert cutoff.
-  Open the image, confirm the violation, then speak to the worker or crew supervisor.
-- **Uncertain: check by eye**: a head without a helmet with lower confidence, or a head
-  that received both labels. No alert is raised. Decide from the image.
-- **No people detected**: the model found no heads. This is **not** reported as
-  compliant, because workers may be present whose heads the model did not find.
-- **Invalid input**: files that cannot be read as an image or video are rejected with a reason.
-
-#### Alerts
-
-- **Image**: a photo with a violation raises an alert (red border and message).
-- **Video and webcam**: one frame is not enough. An alert is raised when at least 3 of the
-  last 5 processed frames show a violation, stays active while it continues (one alert per
-  event, not per frame) and clears when none of the last 5 frames does. After an alert ends,
-  no new one is raised for 10 s. These values can be changed under *Alert settings*.
-- Each alert records when it started and ended, its **alert latency** (first violating frame
-  to alert), the most heads without a helmet and the highest confidence. The log can be
-  downloaded as CSV.
-
-#### Pages
-
-Choose a page in the sidebar:
-
-1. **Image Detection**: upload a photo. This is the closest match to how the model was evaluated.
-2. **Video Detection**: upload a recorded video and get an annotated video, the alerts with
-   snapshots, and a list of moments to review.
-3. **Realtime Detection**: use a webcam, with live alerts (red border, optional sound) and an alert log.
-
-#### Limitations
-
-The model is YOLOv8s, trained on a 3,000-image sample of the Roboflow dataset
-`WearHelmetDetection.v1i.yolov8` (hard-hat photographs and web images) and evaluated on a
-300-image test sample of still photographs, not site CCTV footage. On that sample it misses
-about one in four heads without a helmet (57 of 221, or 25.8%), against a target of under 10%.
-It can also mistake a hood or cap for a helmet and report such a worker as compliant.
-Treat every result as a prompt for human review, not as a final decision.
-    """
+    .hw-class td, .hw-class th { padding: 0.45rem 0.7rem; }
+    .hw-dot { display:inline-block; width:0.7rem; height:0.7rem; border-radius:50%;
+              margin-right:0.45rem; vertical-align:middle; }
+    .hw-footer { opacity: 0.6; font-size: 0.85rem; text-align: center; padding-top: 0.5rem; }
+    </style>
+    """,
+    unsafe_allow_html=True,
 )
 
-st.divider()
-st.caption(
-    "Project, Baikal School of BRICS, Irkutsk National Research Technical University. "
-    "Built with Ultralytics YOLOv8s and Streamlit."
-)
+pages = [
+    st.Page(APP_DIR / "home_page.py", title="Overview", icon=":material/home:", default=True),
+    st.Page(APP_DIR / "pages" / "1_Image_Detection.py", title="Image",
+            icon=":material/photo_camera:", url_path="Image_Detection"),
+    st.Page(APP_DIR / "pages" / "2_Video_Detection.py", title="Video",
+            icon=":material/movie:", url_path="Video_Detection"),
+    st.Page(APP_DIR / "pages" / "3_Realtime_Detection.py", title="Realtime",
+            icon=":material/videocam:", url_path="Realtime_Detection"),
+]
+
+st.navigation(pages, position="top").run()
